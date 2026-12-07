@@ -1,6 +1,7 @@
 {
   "name": "wrk-live-fullstack",
   "private": true,
+  "type": "module",
   "workspaces": {
     "packages": [
       "apps/*",
@@ -30,22 +31,27 @@
       "drizzle-orm": "1.0.0-rc.6"
     }
   },
-  "type": "module",
   "scripts": {
-    "dev": "turbo run dev",
+    "auth:generate": "cd apps/web && bun run auth:generate",
     "build": "turbo run build",
+    "check": "ultracite check",
     "check-types": "turbo run check-types",
-    "dev:web": "turbo run dev -F web --",
-    "db:push": "turbo run db:push -F @wrk-live-fullstack/db --",
-    "db:studio": "turbo run db:studio -F @wrk-live-fullstack/db --",
     "db:generate": "turbo run db:generate -F @wrk-live-fullstack/db --",
     "db:migrate": "turbo run db:migrate -F @wrk-live-fullstack/db --",
+    "db:push": "turbo run db:push -F @wrk-live-fullstack/db --",
+    "db:seed": "turbo run db:seed -F @wrk-live-fullstack/db --",
+    "db:studio": "turbo run db:studio -F @wrk-live-fullstack/db --",
+    "dev": "turbo run dev",
+    "dev:web": "turbo run dev -F web --",
     "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
-    "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
-    "auth:generate": "cd apps/web && bun run auth:generate",
-    "check": "ultracite check",
     "fix": "ultracite fix",
-    "prepare": "husky"
+    "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
+    "prepare": "husky",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "overrides": {
+    "@next/env": "npm:@varlock/nextjs-integration@2.0.1"
   },
   "dependencies": {
     "zod": "catalog:"
@@ -54,14 +60,14 @@
     "@biomejs/biome": "2.5.15",
     "@types/node": "catalog:",
     "@wrk-live-fullstack/config": "workspace:*",
+    "@wrk-live-fullstack/db": "workspace:*",
+    "drizzle-orm": "catalog:",
     "husky": "latest",
     "turbo": "^2.11.11",
     "typescript": "catalog:",
     "ultracite": "8.0.0",
-    "varlock": "catalog:"
-  },
-  "overrides": {
-    "@next/env": "npm:@varlock/nextjs-integration@2.0.1"
+    "varlock": "catalog:",
+    "vitest": "^5.1.2"
   },
   "packageManager": "bun@1.4.5"
 }

@@ -1,54 +1,58 @@
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
-import { environmentManager, QueryCache, QueryClient } from "@tanstack/react-query";
+import {
+	environmentManager,
+	QueryCache,
+	QueryClient,
+} from "@tanstack/react-query";
 import type { AppRouterClient } from "@wrk-live-fullstack/api/routers/index";
 import { toast } from "sonner";
 
 export function createQueryClient() {
-  return new QueryClient({
-    queryCache: new QueryCache({
-      onError: (error, query) => {
-        toast.error(`Error: ${error.message}`, {
-          action: {
-            label: "retry",
-            onClick: () => {
-              query.invalidate();
-            },
-          },
-        });
-      },
-    }),
-  });
+	return new QueryClient({
+		queryCache: new QueryCache({
+			onError: (error, query) => {
+				toast.error(`Error: ${error.message}`, {
+					action: {
+						label: "retry",
+						onClick: () => {
+							query.invalidate();
+						},
+					},
+				});
+			},
+		}),
+	});
 }
 
 let browserQueryClient: QueryClient | undefined;
 
 export function getQueryClient() {
-  if (environmentManager.isServer()) {
-    return createQueryClient();
-  }
+	if (environmentManager.isServer()) {
+		return createQueryClient();
+	}
 
-  browserQueryClient ??= createQueryClient();
-  return browserQueryClient;
+	browserQueryClient ??= createQueryClient();
+	return browserQueryClient;
 }
 
 export const link = new RPCLink({
-  url: `${typeof window !== "undefined" ? window.location.origin : "http://localhost:3001"}/api/rpc`,
-  fetch(url, options) {
-    return fetch(url, {
-      ...options,
-      credentials: "include",
-    });
-  },
-  headers: async () => {
-    if (typeof window !== "undefined") {
-      return {};
-    }
+	fetch(url, options) {
+		return globalThis.fetch(url, {
+			...options,
+			credentials: "include",
+		});
+	},
+	headers: async () => {
+		if (typeof window !== "undefined") {
+			return {};
+		}
 
-    const { headers } = await import("next/headers");
-    return Object.fromEntries(await headers());
-  },
+		const { headers } = await import("next/headers");
+		return Object.fromEntries(await headers());
+	},
+	url: `${typeof window === "undefined" ? "http://localhost:3001" : window.location.origin}/api/rpc`,
 });
 
 export const client: AppRouterClient = createORPCClient(link);

@@ -3,12 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --port 3001",
+    "auth:generate": "varlock run -- bun x auth@latest generate --config src/services.ts --output ../../packages/db/src/schema/auth.ts --yes",
     "build": "tsc -b ../../packages/api && next build",
     "check-types": "tsc -b ../../packages/api && tsc --noEmit",
-    "start": "next start",
+    "dev": "next dev --port 3001",
     "env:generate": "varlock codegen",
-    "auth:generate": "varlock run -- bun x auth@latest generate --config src/services.ts --output ../../packages/db/src/schema/auth.ts --yes"
+    "start": "next start"
   },
   "dependencies": {
     "@libsql/client": "catalog:",
@@ -27,6 +27,7 @@
     "@wrk-live-fullstack/ui": "workspace:*",
     "babel-plugin-react-compiler": "^1.0.0",
     "better-auth": "catalog:",
+    "drizzle-orm": "catalog:",
     "evlog": "^2.35.1",
     "libsql": "catalog:",
     "lucide-react": "catalog:",
