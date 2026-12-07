@@ -1,0 +1,3 @@
+{
+  "extends": "@wrk-live-fullstack/config/tsconfig.base.json"
+}
